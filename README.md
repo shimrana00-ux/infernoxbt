@@ -1,5 +1,5 @@
 # infernoxbt
-# Hi, I'm [Your Name] 👋
+# Hi 👋
 
 I'm a Finance student at SUNY Polytechnic Institute passionate about building tools at the intersection of quantitative finance, data, and software. 
 
