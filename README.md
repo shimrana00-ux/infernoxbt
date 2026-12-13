@@ -1,6 +1,6 @@
 # Shimran Alam — Games
 
-Browser games built by Shimran Alam with Gemini Canvas. Every game below is live and playable.
+Browser games built by Shimran Alam. Every game below is live and playable.
 
 ## APEX STACK
 Stack to the sky. Tap to drop each block, hit dead-center for a Perfect Streak that widens your tower. Endless and Daily modes.
