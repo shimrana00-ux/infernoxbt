@@ -41,3 +41,6 @@ Interactive WebGL, physics, and procedural graphics experiments, each tested and
 
 ## Demo
 ![APEX STACK demo](demo.svg)
+
+## Animated demos
+All 20 game and lab demos are in the demos folder, fast and visual, action in frame one.
