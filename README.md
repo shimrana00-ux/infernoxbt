@@ -1,13 +1,16 @@
-# infernoxbt
-# Hi 👋
+# APEX STACK
 
-I'm a Finance student at SUNY Polytechnic Institute passionate about building tools at the intersection of quantitative finance, data, and software. 
+**Stack to the sky.** A fast, addictive block-stacking game by Shimran Alam.
 
-### 🚀 What I'm Building
+Tap, click, or press Space to drop each block. Hit dead-center for a Perfect Streak that widens your tower. Miss, and your tower shrinks. How high can you stack?
 
-*   **[Option Sandbox](link-to-repo-1)** — An interactive visualizer for Covered Call P&L and options risk.
-*   **[Eleanor's Ridge](link-to-repo-2)** — A Python tool that audits Excel financial models to catch hardcoded formula plugs and structural errors.
-*   **[Quant Backtester](link-to-repo-3)** — A Black-Scholes based simulation engine for rolling Covered Collar strategies.
+## Modes
 
-### 🛠️ Tech Stack
-Python · Pandas · OpenPyXL · JavaScript · HTML/CSS · Plotly · Financial Mathematics
+- **Endless** — stack until you fall.
+- **Daily Challenge** — one tower a day, beat your best.
+
+## Play
+
+Live game: https://share.gemini.google/Gs03IlKWoPDr
+
+Built with Gemini Canvas. Source landing here soon.
