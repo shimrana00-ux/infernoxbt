@@ -46,3 +46,4 @@ Interactive WebGL, physics, and procedural graphics experiments, each tested and
 All 20 game and lab demos are in the demos folder, fast and visual, action in frame one.
 
 | Vanguard Zero FPS | First-person wave shooter | https://share.gemini.google/6PphulMO5GDc |
+| Apex Chess | Minimax AI chess | https://share.gemini.google/loooZrIeoxYK |
