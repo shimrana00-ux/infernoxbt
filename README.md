@@ -38,3 +38,6 @@ Interactive WebGL, physics, and procedural graphics experiments, each tested and
 | Procedural Particle Storm | 3,000-particle curl-noise flow field | https://share.gemini.google/aCXrtevXsslt |
 | Volumetric Raymarching Studio | WebGL SDF metaballs | https://share.gemini.google/5vDaEtiAQ5SS |
 | Fluid Dynamics Simulation | 2D dye and velocity solver | https://share.gemini.google/IohWXdNptdYm |
+
+## Demo
+![APEX STACK demo](demo.svg)
