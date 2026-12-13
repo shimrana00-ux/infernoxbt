@@ -23,3 +23,18 @@ Ten variants of the classic tile-merging game, each with its own twist:
 | Grandmaster 6x6 | 6x6 board, 4096 goal, AI hints | https://share.gemini.google/Pdecxu8e9WDM |
 
 All games include score/best tracking, undo, and sound. Source code landing here soon.
+
+## Graphics & Physics Lab
+Interactive WebGL, physics, and procedural graphics experiments, each tested and working:
+
+| App | What it does | Open |
+|---|---|---|
+| Spatial Physics Canvas | 2D rigid-body collision engine | https://share.gemini.google/53oUwYB3yzcw |
+| WebGL Depth Distortion Engine | Fragment-shader color distortion | https://share.gemini.google/NaUkRf3aRvFn |
+| SVG Path Morphing Suite | Animated morphing blob, SVG export | https://share.gemini.google/9DCFRrhx181i |
+| Custom GLSL Shader Sandbox | Live fragment-shader editor | https://share.gemini.google/Zmhvf89x7kWo |
+| Audio Visualizer | Web Audio radial visualizer and synth | https://share.gemini.google/Xyl29On05zZq |
+| 3D Physics Wireframe Engine | Pseudo-3D cubes with gravity | https://share.gemini.google/mkgaRKwEJQiS |
+| Procedural Particle Storm | 3,000-particle curl-noise flow field | https://share.gemini.google/aCXrtevXsslt |
+| Volumetric Raymarching Studio | WebGL SDF metaballs | https://share.gemini.google/5vDaEtiAQ5SS |
+| Fluid Dynamics Simulation | 2D dye and velocity solver | https://share.gemini.google/IohWXdNptdYm |
