@@ -47,3 +47,4 @@ All 20 game and lab demos are in the demos folder, fast and visual, action in fr
 
 | Vanguard Zero FPS | First-person wave shooter | https://share.gemini.google/6PphulMO5GDc |
 | Apex Chess | Minimax AI chess | https://share.gemini.google/loooZrIeoxYK |
+| Metro Drift 7 | Open-world driving | https://share.gemini.google/eT3p7vFRtoMM |
