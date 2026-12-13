@@ -1,0 +1,406 @@
+<!--
+  MIT License
+  Copyright (c) 2026 @shimrana00-ux (https://github.com/shimrana00-ux)
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="VANGUARD ZERO — Real-time 3D Raycaster Tactical FPS with enemy AI waves, recoil, and radar.">
+<title>VANGUARD ZERO — 3D Raycaster FPS</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; min-height: 100vh;
+    background: #05070e; color: #f8fafc;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+  .wrap { position: relative; width: 100%; height: 100%; min-height: 480px; background: #05070e; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  .hud {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 5; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(10, 15, 28, 0.84); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 6px 12px; font-size: 0.82rem; font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  .bottom-hud {
+    position: absolute; bottom: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; z-index: 5; gap: 10px;
+  }
+  .touch-pad { display: flex; gap: 6px; pointer-events: auto; }
+  .btn {
+    background: rgba(15, 23, 42, 0.85); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 9px;
+    padding: 9px 13px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn.fire { background: #ef4444; border-color: transparent; color: #fff; padding: 11px 18px; }
+  .crosshair {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 18px; height: 18px; pointer-events: none; z-index: 4;
+  }
+  .crosshair::before, .crosshair::after {
+    content: ''; position: absolute; background: rgba(56, 189, 248, 0.9);
+  }
+  .crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+  .crosshair::after { top: 8px; left: 0; height: 2px; width: 18px; }
+  .overlay {
+    position: absolute; inset: 0; background: rgba(5, 7, 14, 0.82);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; z-index: 10; text-align: center; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .overlay h2 { margin: 0; font-size: 2rem; }
+  .overlay p { margin: 0; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <canvas id="c"></canvas>
+  <div class="crosshair"></div>
+  <div class="hud">
+    <div class="pill">HP: <span id="hpVal" style="color:#34d399">100</span> | Wave: <span id="waveVal">1</span> | Kills: <span id="killVal">0</span></div>
+    <div class="pill">Ammo: <span id="ammoVal">12</span>/12 (R to Reload)</div>
+  </div>
+  <div class="bottom-hud">
+    <div class="touch-pad">
+      <button class="btn" id="btnLeft">◀</button>
+      <button class="btn" id="btnFwd">▲</button>
+      <button class="btn" id="btnBack">▼</button>
+      <button class="btn" id="btnRight">▶</button>
+    </div>
+    <div class="touch-pad">
+      <button class="btn" id="btnReload">Reload</button>
+      <button class="btn fire" id="btnFire">FIRE</button>
+    </div>
+  </div>
+  <div class="overlay" id="overlay">
+    <h2 id="ovTitle">MISSION FAILED</h2>
+    <p id="ovMsg">Eliminations: 0</p>
+    <button class="btn fire" id="restartBtn">Redeploy</button>
+  </div>
+</div>
+<script>
+const wrap = document.getElementById('wrap');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = 800, H = 500;
+
+const MAP = [
+  [1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,0,2,0,0,0,0,1],
+  [1,0,2,2,0,0,2,0,3,3,0,1],
+  [1,0,2,0,0,0,0,0,0,3,0,1],
+  [1,0,0,0,3,0,0,2,0,0,0,1],
+  [1,0,0,0,3,0,0,2,0,0,0,1],
+  [1,0,2,0,0,0,0,0,0,2,0,1],
+  [1,0,2,2,0,3,3,0,2,2,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+let px = 1.5, py = 1.5, pa = 0.4;
+let hp = 100, ammo = 12, wave = 1, kills = 0;
+let recoil = 0, muzzle = 0, hitFlash = 0, reloading = false, gameOver = false;
+let enemies = [];
+const keys = {};
+let audioCtx = null;
+
+function playSound(freq, dur, type = 'square', vol = 0.08) {
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    o.frequency.exponentialRampToValueAtTime(40, now + dur);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + dur);
+  } catch (e) {}
+}
+
+function resize() {
+  W = canvas.width = Math.max(320, wrap.clientWidth || window.innerWidth || 800);
+  H = canvas.height = Math.max(420, wrap.clientHeight || window.innerHeight || 500);
+}
+
+function spawnWave(n) {
+  enemies = [];
+  for (let i = 0; i < n; i++) {
+    let ex, ey;
+    do {
+      ex = 1.5 + Math.floor(Math.random() * 10);
+      ey = 1.5 + Math.floor(Math.random() * 8);
+    } while (MAP[Math.floor(ey)][Math.floor(ex)] !== 0 || Math.hypot(ex - px, ey - py) < 3.5);
+    enemies.push({ x: ex, y: ey, hp: 3, cd: 60 + Math.random() * 60 });
+  }
+}
+
+function resetGame() {
+  px = 1.5; py = 1.5; pa = 0.4;
+  hp = 100; ammo = 12; wave = 1; kills = 0;
+  recoil = 0; muzzle = 0; hitFlash = 0; reloading = false; gameOver = false;
+  document.getElementById('overlay').classList.remove('show');
+  spawnWave(3);
+  updateHud();
+}
+
+function updateHud() {
+  document.getElementById('hpVal').textContent = Math.max(0, hp);
+  document.getElementById('waveVal').textContent = wave;
+  document.getElementById('killVal').textContent = kills;
+  document.getElementById('ammoVal').textContent = reloading ? '...' : ammo;
+}
+
+function reloadWeapon() {
+  if (reloading || ammo === 12) return;
+  reloading = true;
+  updateHud();
+  playSound(240, 0.12, 'triangle', 0.05);
+  setTimeout(() => { ammo = 12; reloading = false; updateHud(); }, 650);
+}
+
+function shoot() {
+  if (gameOver || reloading) return;
+  if (ammo <= 0) { reloadWeapon(); return; }
+  ammo--;
+  recoil = 18;
+  muzzle = 4;
+  playSound(190, 0.09, 'sawtooth', 0.11);
+  updateHud();
+
+  let bestIdx = -1, bestDist = 999;
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i];
+    const dx = e.x - px, dy = e.y - py;
+    const dist = Math.hypot(dx, dy);
+    let ang = Math.atan2(dy, dx) - pa;
+    while (ang > Math.PI) ang -= Math.PI * 2;
+    while (ang < -Math.PI) ang += Math.PI * 2;
+    if (Math.abs(ang) < 0.14 && dist < bestDist) {
+      // Check wall occlusion
+      let blocked = false;
+      for (let t = 0.2; t < dist; t += 0.15) {
+        const cx = px + Math.cos(pa + ang) * t;
+        const cy = py + Math.sin(pa + ang) * t;
+        if (MAP[Math.floor(cy)]?.[Math.floor(cx)] > 0) { blocked = true; break; }
+      }
+      if (!blocked) { bestDist = dist; bestIdx = i; }
+    }
+  }
+  if (bestIdx !== -1) {
+    enemies[bestIdx].hp--;
+    playSound(520, 0.06, 'sine', 0.08);
+    if (enemies[bestIdx].hp <= 0) {
+      enemies.splice(bestIdx, 1);
+      kills++;
+      if (!enemies.length) {
+        wave++;
+        hp = Math.min(100, hp + 20);
+        spawnWave(2 + wave);
+      }
+      updateHud();
+    }
+  }
+}
+
+function movePlayer(fwd, strafe) {
+  const spd = keys.ShiftLeft ? 0.075 : 0.048;
+  const nx = px + (Math.cos(pa) * fwd - Math.sin(pa) * strafe) * spd;
+  const ny = py + (Math.sin(pa) * fwd + Math.cos(pa) * strafe) * spd;
+  if (MAP[Math.floor(py)][Math.floor(nx)] === 0) px = nx;
+  if (MAP[Math.floor(ny)][Math.floor(px)] === 0) py = ny;
+}
+
+function loop() {
+  if (!gameOver) {
+    if (keys.KeyW || keys.ArrowUp) movePlayer(1, 0);
+    if (keys.KeyS || keys.ArrowDown) movePlayer(-1, 0);
+    if (keys.KeyA) movePlayer(0, -1);
+    if (keys.KeyD) movePlayer(0, 1);
+    if (keys.ArrowLeft || keys.KeyQ) pa -= 0.045;
+    if (keys.ArrowRight || keys.KeyE) pa += 0.045;
+  }
+
+  // Sky & floor
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H / 2);
+  skyGrad.addColorStop(0, '#090f24');
+  skyGrad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H / 2);
+
+  const flGrad = ctx.createLinearGradient(0, H / 2, 0, H);
+  flGrad.addColorStop(0, '#0f172a');
+  flGrad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = flGrad;
+  ctx.fillRect(0, H / 2, W, H / 2);
+
+  // Raycast walls
+  const FOV = Math.PI / 3;
+  const rays = Math.min(240, Math.floor(W / 3));
+  const colW = W / rays;
+  const zBuf = new Float32Array(rays);
+
+  for (let i = 0; i < rays; i++) {
+    const ra = pa - FOV / 2 + (i / rays) * FOV;
+    const rx = Math.cos(ra), ry = Math.sin(ra);
+    let dist = 0, hit = 0;
+    while (dist < 16) {
+      dist += 0.04;
+      const mx = Math.floor(px + rx * dist);
+      const my = Math.floor(py + ry * dist);
+      if (MAP[my]?.[mx] > 0) { hit = MAP[my][mx]; break; }
+    }
+    const corr = dist * Math.cos(ra - pa);
+    zBuf[i] = corr;
+    const wallH = Math.min(H * 1.4, H / Math.max(0.2, corr));
+    const shade = Math.max(0.18, 1 - corr / 12);
+    const baseHue = hit === 2 ? 200 : hit === 3 ? 275 : 220;
+    ctx.fillStyle = `hsl(${baseHue}, 55%, ${Math.floor(46 * shade)}%)`;
+    ctx.fillRect(i * colW, (H - wallH) / 2, colW + 1, wallH);
+  }
+
+  // Update & draw enemies sorted far-to-near
+  enemies.sort((a, b) => Math.hypot(b.x - px, b.y - py) - Math.hypot(a.x - px, a.y - py));
+  for (const e of enemies) {
+    const dx = px - e.x, dy = py - e.y;
+    const dist = Math.hypot(dx, dy);
+    if (!gameOver && dist > 1.4) {
+      const ex = e.x + (dx / dist) * 0.014;
+      const ey = e.y + (dy / dist) * 0.014;
+      if (MAP[Math.floor(e.y)][Math.floor(ex)] === 0) e.x = ex;
+      if (MAP[Math.floor(ey)][Math.floor(e.x)] === 0) e.y = ey;
+    }
+    if (!gameOver && dist < 5.5) {
+      e.cd--;
+      if (e.cd <= 0) {
+        e.cd = 95;
+        hp -= 8;
+        hitFlash = 8;
+        playSound(110, 0.14, 'sawtooth', 0.09);
+        updateHud();
+        if (hp <= 0) {
+          gameOver = true;
+          document.getElementById('ovMsg').textContent = `Wave ${wave} • Eliminations: ${kills}`;
+          document.getElementById('overlay').classList.add('show');
+        }
+      }
+    }
+
+    let ang = Math.atan2(e.y - py, e.x - px) - pa;
+    while (ang > Math.PI) ang -= Math.PI * 2;
+    while (ang < -Math.PI) ang += Math.PI * 2;
+    if (Math.abs(ang) < FOV * 0.65) {
+      const sx = (0.5 + ang / FOV) * W;
+      const rayIdx = Math.max(0, Math.min(rays - 1, Math.floor((sx / W) * rays)));
+      if (dist < zBuf[rayIdx]) {
+        const size = Math.min(H * 0.85, (H * 0.72) / Math.max(0.4, dist));
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(sx - size * 0.25, H / 2 - size * 0.4, size * 0.5, size * 0.8);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(sx - size * 0.14, H / 2 - size * 0.25, size * 0.28, size * 0.1);
+      }
+    }
+  }
+
+  // Weapon viewmodel
+  recoil *= 0.82;
+  const gx = W * 0.54, gy = H - 105 + recoil;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(gx, gy, 54, 120);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(gx + 10, gy - 18, 34, 24);
+  if (muzzle > 0) {
+    muzzle--;
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+    ctx.beginPath();
+    ctx.arc(gx + 27, gy - 26, 22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Damage flash
+  if (hitFlash > 0) {
+    hitFlash--;
+    ctx.fillStyle = `rgba(239, 68, 68, ${hitFlash * 0.045})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Minimap
+  const ms = 7;
+  for (let r = 0; r < MAP.length; r++) {
+    for (let c = 0; c < MAP[r].length; c++) {
+      ctx.fillStyle = MAP[r][c] ? 'rgba(148,163,184,0.6)' : 'rgba(15,23,42,0.55)';
+      ctx.fillRect(12 + c * ms, 56 + r * ms, ms - 1, ms - 1);
+    }
+  }
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(12 + px * ms - 2, 56 + py * ms - 2, 4, 4);
+  ctx.fillStyle = '#f43f5e';
+  enemies.forEach(e => ctx.fillRect(12 + e.x * ms - 2, 56 + e.y * ms - 2, 4, 4));
+
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'Space') { e.preventDefault(); shoot(); }
+  if (e.code === 'KeyR') reloadWeapon();
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+let dragLook = false, lastX = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  dragLook = true; lastX = e.clientX;
+  shoot();
+});
+window.addEventListener('pointermove', (e) => {
+  if (!dragLook) return;
+  pa += (e.clientX - lastX) * 0.006;
+  lastX = e.clientX;
+});
+window.addEventListener('pointerup', () => { dragLook = false; });
+
+function bindHold(id, key) {
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); keys[key] = true; });
+  el.addEventListener('pointerup', () => { keys[key] = false; });
+  el.addEventListener('pointerleave', () => { keys[key] = false; });
+}
+bindHold('btnFwd', 'KeyW');
+bindHold('btnBack', 'KeyS');
+bindHold('btnLeft', 'ArrowLeft');
+bindHold('btnRight', 'ArrowRight');
+document.getElementById('btnFire').addEventListener('pointerdown', (e) => { e.stopPropagation(); shoot(); });
+document.getElementById('btnReload').addEventListener('pointerdown', (e) => { e.stopPropagation(); reloadWeapon(); });
+document.getElementById('restartBtn').addEventListener('click', resetGame);
+window.addEventListener('resize', resize);
+
+function boot() { resize(); resetGame(); requestAnimationFrame(loop); }
+if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>

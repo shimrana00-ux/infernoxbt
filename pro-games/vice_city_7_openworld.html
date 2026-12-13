@@ -1,0 +1,243 @@
+<!--
+  MIT License
+  Copyright (c) 2026 @shimrana00-ux (https://github.com/shimrana00-ux)
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="METRO DRIFT 7 — Procedural open-world city driving, drift physics, NPC traffic, and wanted-star chases.">
+<title>METRO DRIFT 7 — Open-World Driving</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; min-height: 100vh; background: #070a12; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
+  .wrap { position: relative; width: 100%; height: 100%; min-height: 480px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 5; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 7px 12px; font-size: 0.84rem; font-weight: 800; backdrop-filter: blur(6px);
+  }
+  .controls {
+    position: absolute; bottom: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 5;
+  }
+  .pad { display: flex; gap: 6px; pointer-events: auto; }
+  .btn {
+    background: rgba(15, 23, 42, 0.86); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 9px; padding: 10px 14px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit;
+  }
+  .btn.nitro { background: #38bdf8; color: #082f49; border-color: transparent; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">Cash: $<span id="cashVal" style="color:#34d399">0</span> | Speed: <span id="spdVal">0</span> mph | Nitro: <span id="nitVal">100</span>%</div>
+    <div class="pill">Wanted: <span id="starVal" style="color:#fbbf24">☆☆☆☆☆</span></div>
+  </div>
+  <div class="controls">
+    <div class="pad">
+      <button class="btn" id="bLeft">◀</button>
+      <button class="btn" id="bGas">GAS</button>
+      <button class="btn" id="bBrake">REV</button>
+      <button class="btn" id="bRight">▶</button>
+    </div>
+    <div class="pad">
+      <button class="btn nitro" id="bNitro">NITRO (Shift)</button>
+    </div>
+  </div>
+</div>
+<script>
+const wrap = document.getElementById('wrap');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = 800, H = 520;
+
+const BLOCK = 240, ROAD = 84, CELL = BLOCK + ROAD;
+const CITY_SIZE = 10;
+const buildings = [];
+for (let r = 0; r < CITY_SIZE; r++) {
+  for (let c = 0; c < CITY_SIZE; c++) {
+    buildings.push({
+      x: c * CELL + ROAD,
+      y: r * CELL + ROAD,
+      w: BLOCK,
+      h: BLOCK,
+      tall: 22 + ((r * 7 + c * 13) % 45),
+      hue: (r * 31 + c * 53) % 360
+    });
+  }
+}
+
+const car = { x: 42, y: 42, vx: 0, vy: 0, ang: 0, nitro: 100, cash: 0, stars: 0 };
+const traffic = Array.from({ length: 18 }, (_, i) => ({
+  x: (i % 5) * CELL + 42,
+  y: Math.floor(i / 5) * CELL + 42,
+  dir: i % 2 === 0 ? 0 : Math.PI / 2,
+  spd: 2.2 + (i % 3) * 0.6,
+  color: ['#f43f5e','#fbbf24','#a855f7','#22c55e'][i % 4]
+}));
+const pickups = Array.from({ length: 24 }, (_, i) => ({
+  x: ((i * 3) % CITY_SIZE) * CELL + 42,
+  y: ((i * 5) % CITY_SIZE) * CELL + 42,
+  active: true
+}));
+const keys = {};
+
+function resize() {
+  W = canvas.width = Math.max(320, wrap.clientWidth || window.innerWidth || 800);
+  H = canvas.height = Math.max(440, wrap.clientHeight || window.innerHeight || 520);
+}
+
+function collidesBuilding(nx, ny, rad = 14) {
+  for (const b of buildings) {
+    if (nx + rad > b.x && nx - rad < b.x + b.w && ny + rad > b.y && ny - rad < b.y + b.h) return true;
+  }
+  return nx < 14 || ny < 14 || nx > CITY_SIZE * CELL - 14 || ny > CITY_SIZE * CELL - 14;
+}
+
+function step() {
+  const gas = (keys.KeyW || keys.ArrowUp) ? 1 : (keys.KeyS || keys.ArrowDown) ? -0.6 : 0;
+  const steer = (keys.KeyA || keys.ArrowLeft) ? -1 : (keys.KeyD || keys.ArrowRight) ? 1 : 0;
+  const boost = (keys.ShiftLeft || keys.ShiftRight) && car.nitro > 1;
+  if (boost) car.nitro = Math.max(0, car.nitro - 0.8);
+  else car.nitro = Math.min(100, car.nitro + 0.18);
+
+  const spd = Math.hypot(car.vx, car.vy);
+  if (spd > 0.25) car.ang += steer * 0.055 * Math.min(1, spd / 3);
+
+  const accel = (boost ? 0.55 : 0.3) * gas;
+  car.vx += Math.cos(car.ang) * accel;
+  car.vy += Math.sin(car.ang) * accel;
+
+  // Drift damping
+  const grip = keys.Space ? 0.96 : 0.92;
+  car.vx *= grip; car.vy *= grip;
+
+  const nx = car.x + car.vx, ny = car.y + car.vy;
+  if (!collidesBuilding(nx, car.y)) car.x = nx; else car.vx *= -0.45;
+  if (!collidesBuilding(car.x, ny)) car.y = ny; else car.vy *= -0.45;
+
+  // Traffic & collisions
+  for (const t of traffic) {
+    t.x += Math.cos(t.dir) * t.spd;
+    t.y += Math.sin(t.dir) * t.spd;
+    if (t.x > CITY_SIZE * CELL) t.x = 42;
+    if (t.y > CITY_SIZE * CELL) t.y = 42;
+    if (Math.hypot(t.x - car.x, t.y - car.y) < 26) {
+      car.vx *= -0.5; car.vy *= -0.5;
+      car.stars = Math.min(5, car.stars + 1);
+    }
+  }
+
+  // Cash pickups
+  for (const p of pickups) {
+    if (p.active && Math.hypot(p.x - car.x, p.y - car.y) < 26) {
+      p.active = false;
+      car.cash += 250;
+      setTimeout(() => { p.active = true; }, 8000);
+    }
+  }
+
+  // Render world
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(W / 2 - car.x, H / 2 - car.y);
+
+  // Road grid markings
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.32)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([14, 14]);
+  for (let i = 0; i <= CITY_SIZE; i++) {
+    const pos = i * CELL + ROAD / 2;
+    ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(CITY_SIZE * CELL, pos); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, CITY_SIZE * CELL); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Pickups
+  for (const p of pickups) {
+    if (!p.active) continue;
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Traffic cars
+  for (const t of traffic) {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.rotate(t.dir);
+    ctx.fillStyle = t.color;
+    ctx.fillRect(-16, -9, 32, 18);
+    ctx.restore();
+  }
+
+  // Buildings with 2.5D roof offset
+  for (const b of buildings) {
+    if (Math.abs(b.x - car.x) > W || Math.abs(b.y - car.y) > H) continue;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = `hsl(${b.hue}, 32%, 22%)`;
+    ctx.fillRect(b.x - b.tall * 0.25, b.y - b.tall * 0.25, b.w, b.h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.22)';
+    ctx.strokeRect(b.x - b.tall * 0.25, b.y - b.tall * 0.25, b.w, b.h);
+  }
+
+  // Player car
+  ctx.save();
+  ctx.translate(car.x, car.y);
+  ctx.rotate(car.ang);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(-18, -10, 36, 20);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-4, -8, 14, 16);
+  if (boost) {
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(-26, -6, 8, 12);
+  }
+  ctx.restore();
+
+  ctx.restore();
+
+  document.getElementById('cashVal').textContent = car.cash;
+  document.getElementById('spdVal').textContent = Math.round(spd * 18);
+  document.getElementById('nitVal').textContent = Math.round(car.nitro);
+  document.getElementById('starVal').textContent = '★'.repeat(car.stars) + '☆'.repeat(5 - car.stars);
+
+  requestAnimationFrame(step);
+}
+
+window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+function hold(id, code) {
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', () => { keys[code] = true; });
+  el.addEventListener('pointerup', () => { keys[code] = false; });
+  el.addEventListener('pointerleave', () => { keys[code] = false; });
+}
+hold('bGas', 'KeyW'); hold('bBrake', 'KeyS'); hold('bLeft', 'KeyA'); hold('bRight', 'KeyD'); hold('bNitro', 'ShiftLeft');
+
+window.addEventListener('resize', resize);
+function boot() { resize(); requestAnimationFrame(step); }
+if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+</body>
+</html>
