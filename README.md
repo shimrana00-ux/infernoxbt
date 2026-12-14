@@ -49,3 +49,4 @@ All 20 game and lab demos are in the demos folder, fast and visual, action in fr
 | Apex Chess | Minimax AI chess | https://share.gemini.google/loooZrIeoxYK |
 | Metro Drift 7 | Open-world driving | https://share.gemini.google/eT3p7vFRtoMM |
 | Calibron 12 — The Edison Puzzle | Packing puzzle | [Play](https://share.gemini.google/OjFL0UaDoK7y) |
+| Halite III — Ocean Resource Battle | Strategy battle | [Play](https://share.gemini.google/gknxy2UFWA1K) |
