@@ -1,0 +1,51 @@
+name: Validate portfolio directory
+
+on:
+  pull_request:
+    paths:
+      - "portfolio/**"
+      - ".github/workflows/validate-portfolio.yml"
+  push:
+    branches:
+      - discoverability/portfolio-directory
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate portfolio HTML
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          page = Path("portfolio/index.html")
+          source = page.read_text(encoding="utf-8")
+
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title = False
+                  self.description = False
+                  self.links = 0
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "title": self.title = True
+                  if tag == "meta" and attrs.get("name") == "description":
+                      self.description = bool(attrs.get("content"))
+                  if tag == "a" and attrs.get("href", "").startswith("https://github.com/shimrana00-ux/"):
+                      self.links += 1
+
+          check = Check()
+          check.feed(source)
+          assert check.title, "Missing document title"
+          assert check.description, "Missing meta description"
+          assert check.links >= 27, f"Expected at least 27 repository links, found {check.links}"
+          assert "Google Canvas" not in source, "Portfolio should not direct users to Google Canvas"
+          print(f"Portfolio validated: {check.links} GitHub project links.")
+          PY
