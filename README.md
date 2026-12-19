@@ -1,52 +1,53 @@
-# Shimran Alam — Games
+# Shimran Alam - Games
 
-Browser games built by Shimran Alam. Every game below is live and playable.
+Browser games and graphics experiments by Shimran Alam.
 
 ## APEX STACK
 Stack to the sky. Tap to drop each block, hit dead-center for a Perfect Streak that widens your tower. Endless and Daily modes.
-Play: https://share.gemini.google/Gs03IlKWoPDr
 
-## The 2048 Collection
-Ten variants of the classic tile-merging game, each with its own twist:
+Play: https://shimrana00-ux.github.io/apex-stack/
 
-| Game | Twist | Play |
-|---|---|---|
-| 2048 Classic | The original 4x4 | https://share.gemini.google/Qg1V5JGHIH0A |
-| 2048 // CYBER | 5x5 board, firewall blockers | https://share.gemini.google/PQskdOu7ThrQ |
-| Fibonacci 2584 | Adjacent Fibonacci numbers merge | https://share.gemini.google/PWwSIepjN9RJ |
-| Gravity 2048 | Tiles settle with gravity after every move | https://share.gemini.google/43CNUxQ9HiEG |
-| Zen 256 | Relaxed 3x3, 256 goal | https://share.gemini.google/e3acqcsshZp3 |
-| BLITZ 2048 | 90-second timer, merges add time | https://share.gemini.google/2TFzsdfjf3SI |
-| Alchemy 2048 | Elements transmute: Earth to Philosopher's Stone | https://share.gemini.google/qNsVKRob98P7 |
-| Antimatter 2048 | Matter and antimatter annihilate | https://share.gemini.google/wy6KSQSLJ4IA |
-| Power-Up 2048 | Mana-powered Smash and Double | https://share.gemini.google/VtXLIbkQTLox |
-| Grandmaster 6x6 | 6x6 board, 4096 goal, AI hints | https://share.gemini.google/Pdecxu8e9WDM |
-
-All games include score/best tracking, undo, and sound. Source code landing here soon.
-
-## Graphics & Physics Lab
-Interactive WebGL, physics, and procedural graphics experiments, each tested and working:
-
-| App | What it does | Open |
-|---|---|---|
-| Spatial Physics Canvas | 2D rigid-body collision engine | https://share.gemini.google/53oUwYB3yzcw |
-| WebGL Depth Distortion Engine | Fragment-shader color distortion | https://share.gemini.google/NaUkRf3aRvFn |
-| SVG Path Morphing Suite | Animated morphing blob, SVG export | https://share.gemini.google/9DCFRrhx181i |
-| Custom GLSL Shader Sandbox | Live fragment-shader editor | https://share.gemini.google/Zmhvf89x7kWo |
-| Audio Visualizer | Web Audio radial visualizer and synth | https://share.gemini.google/Xyl29On05zZq |
-| 3D Physics Wireframe Engine | Pseudo-3D cubes with gravity | https://share.gemini.google/mkgaRKwEJQiS |
-| Procedural Particle Storm | 3,000-particle curl-noise flow field | https://share.gemini.google/aCXrtevXsslt |
-| Volumetric Raymarching Studio | WebGL SDF metaballs | https://share.gemini.google/5vDaEtiAQ5SS |
-| Fluid Dynamics Simulation | 2D dye and velocity solver | https://share.gemini.google/IohWXdNptdYm |
-
-## Demo
 ![APEX STACK demo](demo.svg)
 
-## Animated demos
-All 20 game and lab demos are in the demos folder, fast and visual, action in frame one.
+## The 2048 Collection
+Ten variants of the classic tile-merging game, each with its own twist and its own repository:
 
-| Vanguard Zero FPS | First-person wave shooter | https://share.gemini.google/6PphulMO5GDc |
-| Apex Chess | Minimax AI chess | https://share.gemini.google/loooZrIeoxYK |
-| Metro Drift 7 | Open-world driving | https://share.gemini.google/eT3p7vFRtoMM |
-| Calibron 12 — The Edison Puzzle | Packing puzzle | [Play](https://share.gemini.google/OjFL0UaDoK7y) |
-| Halite III — Ocean Resource Battle | Strategy battle | [Play](https://share.gemini.google/gknxy2UFWA1K) |
+| Game | Twist | Repository |
+|---|---|---|
+| 2048 Classic | The original 4x4 | [2048-classic](https://github.com/shimrana00-ux/2048-classic) |
+| 2048 // CYBER | 5x5 board, firewall blockers | [2048-cyber](https://github.com/shimrana00-ux/2048-cyber) |
+| Fibonacci 2584 | Adjacent Fibonacci numbers merge | [fibonacci-2584](https://github.com/shimrana00-ux/fibonacci-2584) |
+| Gravity 2048 | Tiles settle with gravity after every move | [gravity-2048](https://github.com/shimrana00-ux/gravity-2048) |
+| Zen 256 | Relaxed 3x3, 256 goal | [zen-256](https://github.com/shimrana00-ux/zen-256) |
+| BLITZ 2048 | 90-second timer, merges add time | [blitz-2048](https://github.com/shimrana00-ux/blitz-2048) |
+| Alchemy 2048 | Elements transmute, Earth to Philosopher's Stone | [alchemy-2048](https://github.com/shimrana00-ux/alchemy-2048) |
+| Antimatter 2048 | Matter and antimatter annihilate | [antimatter-2048](https://github.com/shimrana00-ux/antimatter-2048) |
+| Power-Up 2048 | Mana-powered Smash and Double | [power-up-2048](https://github.com/shimrana00-ux/power-up-2048) |
+| Grandmaster 6x6 | 6x6 board, 4096 goal, AI hints | [grandmaster-2048](https://github.com/shimrana00-ux/grandmaster-2048) |
+
+## Graphics & Physics Lab
+Interactive WebGL, physics, and procedural graphics experiments:
+
+| App | What it does | Repository |
+|---|---|---|
+| Spatial Physics Canvas | 2D rigid-body collision engine | [spatial-physics-canvas](https://github.com/shimrana00-ux/spatial-physics-canvas) |
+| WebGL Depth Distortion Engine | Fragment-shader color distortion | [webgl-depth-distortion](https://github.com/shimrana00-ux/webgl-depth-distortion) |
+| SVG Path Morphing Suite | Animated morphing blob, SVG export | [svg-path-morphing](https://github.com/shimrana00-ux/svg-path-morphing) |
+| Custom GLSL Shader Sandbox | Live fragment-shader editor | [glsl-shader-sandbox](https://github.com/shimrana00-ux/glsl-shader-sandbox) |
+| Audio Visualizer | Web Audio radial visualizer and synth | [audio-visualizer](https://github.com/shimrana00-ux/audio-visualizer) |
+| 3D Physics Wireframe Engine | Pseudo-3D cubes with gravity | [3d-physics-wireframe](https://github.com/shimrana00-ux/3d-physics-wireframe) |
+| Procedural Particle Storm | 3,000-particle curl-noise flow field | [procedural-particle-storm](https://github.com/shimrana00-ux/procedural-particle-storm) |
+| Volumetric Raymarching Studio | WebGL SDF metaballs | [volumetric-raymarching](https://github.com/shimrana00-ux/volumetric-raymarching) |
+| Fluid Dynamics Simulation | 2D dye and velocity solver | [fluid-dynamics](https://github.com/shimrana00-ux/fluid-dynamics) |
+
+## Pro games
+Standalone HTML games in the [pro-games](pro-games/) folder. Open one in a browser to play:
+
+| Game | What it is | File |
+|---|---|---|
+| Vanguard Zero | First-person wave shooter | [cod_raycaster_fps.html](pro-games/cod_raycaster_fps.html) |
+| Apex Chess | Chess against a minimax engine | [grandmaster_chess_ai.html](pro-games/grandmaster_chess_ai.html) |
+| Metro Drift 7 | Open-world driving | [vice_city_7_openworld.html](pro-games/vice_city_7_openworld.html) |
+
+## Animated demos
+Short animated demos for the games and lab apps are in the [demos](demos/) folder.
