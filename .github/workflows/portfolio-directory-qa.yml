@@ -1,0 +1,42 @@
+name: Portfolio directory QA
+on:
+  pull_request:
+    paths:
+      - 'apps.html'
+      - '.github/workflows/portfolio-directory-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('apps.html').read_text()
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S | re.I)
+          if not scripts:
+              raise SystemExit('No application script found')
+          Path('/tmp/apps.js').write_text('\n'.join(scripts))
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/apps.js
+      - name: Verify 42 unique app records
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('apps.html').read_text()
+          rows = re.findall(r'^\["([^"]+)","([^"]+)","([^"]+)"', html, re.M)
+          names = [row[0] for row in rows]
+          if len(names) != 42 or len(set(names)) != 42:
+              raise SystemExit(f'Expected 42 unique apps, found {len(names)}')
+          print('42 unique app records verified')
+          PY
