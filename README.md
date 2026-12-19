@@ -1,3 +1,7 @@
+## Shimran Labs — all 42 apps
+
+[Open the unified app universe](https://shimrana00-ux.github.io/apex-stack/portfolio/) — launch each app from one searchable directory. The umbrella preview is hosted through the APEX STACK Pages deployment.
+
 # Shimran Alam - Games
 
 Browser games and graphics experiments by Shimran Alam.
